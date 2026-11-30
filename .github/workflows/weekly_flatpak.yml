@@ -1,8 +1,8 @@
-# Generate a development Flatpak every friday at midnight
+# TEST ONLY, never part of the PR: four parallel builds, to get an AWS host
 
 on:
-  schedule:
-  - cron: "0 0 * * 5"
+  push:
+    branches: [ test-flatpak-exdev ]
 
 name: Weekly Development Flatpak
 jobs:
@@ -11,6 +11,10 @@ jobs:
     # Need to specify 24.04 until it becomes stable and we can use "latest"
     # again
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3, 4]
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
       options: --privileged
@@ -19,9 +23,18 @@ jobs:
       volumes:
         - /var/lib/flatpak
     steps:
+    - name: Show the host settings
+      run: |
+        echo "kernel: $(uname -r)"
+        echo "redirect_dir: $(cat /sys/module/overlay/parameters/redirect_dir)"
+        echo "root filesystem: $(stat -f -c %T /)"
+        echo "flatpak filesystem: $(stat -f -c %T /var/lib/flatpak)"
     - uses: actions/checkout@v4
     - uses: flathub-infra/flatpak-github-actions/flatpak-builder@master
       with:
         bundle: org.gnome.GTG.Devel.flatpak
         manifest-path: build-aux/org.gnome.GTG.Devel.json
         cache-key: flatpak-builder-${{ github.sha }}
+        cache: false
+        restore-cache: false
+        upload-artifact: false
