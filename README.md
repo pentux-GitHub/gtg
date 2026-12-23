@@ -43,6 +43,7 @@ git pull --rebase
 * pycairo
 * pygobject (>= 3.20)
 * lxml
+* typing_extensions
 * itstool
 * gettext
 * GtkSourceView (>= 4.0)
